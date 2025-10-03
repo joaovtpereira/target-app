@@ -1,4 +1,4 @@
-package com.target
+package com.jv.target
 
 import android.os.Build
 import android.os.Bundle
