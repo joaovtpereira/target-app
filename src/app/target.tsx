@@ -1,14 +1,17 @@
-import { Button, StyleSheet, Text, View } from "react-native";
-import { StatusBar } from 'expo-status-bar';
-import { router } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { PageHeader } from "@/components/PageHeader";
+import { Input } from "@/components/Input";
+import { Button } from "@/components/Button";
 
 export default function Target() {
     return (
         <View style={styles.container}>
-          <Text>Target</Text>
-          <StatusBar style="auto" />
+          <PageHeader title="Meta" subtitle="Economize para alcançar seus objetivos"/>
+          <View style={{marginTop: 32, gap: 24}}>
+            <Input label="Nome da meta" placeholder="Ex: Viagem Fátima"/>
 
-          <Button title="Go back" onPress={() => router.back()} />
+            <Button title="Salvar" />
+          </View>
         </View>
       );
 }
@@ -16,8 +19,6 @@ export default function Target() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: 24
   },
 });
