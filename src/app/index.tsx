@@ -1,10 +1,11 @@
 import { Button } from "@/components/Button";
 import { HomeHeader } from "@/components/HomeHeader";
 import { List } from "@/components/List";
-import { Target } from "@/components/Target";
-import { useTargetDatabase } from "@/database/useTargetDatabase";
+import { Loading } from "@/components/Loading";
+import { Target, TargetProps } from "@/components/Target";
+import { TargetResponse, useTargetDatabase } from "@/database/useTargetDatabase";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 import { Alert, StatusBar, StyleSheet, View } from "react-native";
 
 const summary = {
@@ -19,40 +20,50 @@ const summary = {
   }
 }
 
-const target = [{
-  id: "1",
-  name: "Viagem Fátima",
-  percentage: "10%",
-  current: "R$ 1.000,00",
-  target: "R$ 10.000,00"
-},
-{
-  id: "2",
-  name: "Comprar casa",
-  percentage: "0%",
-  current: "R$ 0,00",
-  target: "R$ 300.000,00"
-}]
+
 
 export default function Index() {
     const targetDatabase = useTargetDatabase();
 
-    async function fetchTargets() {
+    const [isFetching, setIsFetching] = useState(true);
+    const [target, setTargets] = useState<TargetProps[]>([])
+
+    async function fetchTargets(): Promise<TargetProps[]> {
       try {
         const response = await targetDatabase.listBySavedValue();
 
-        console.log(response)
+        return response.map(item => ({
+          id: String(item.id),
+          name: item.name,
+          current: `${item.current}`,
+          target: `${item.amount}`,
+          percentage: item.percentage.toFixed(0) + "%",
+        }))
+
       } catch (error) {
         Alert.alert("Erro", 'Não foi possível carregar as metas.')
         console.log(error)
       }
     }
 
+    async function fetchData() {
+      const targetDataPromise = fetchTargets()
+      const [targetData] = await Promise.all([targetDataPromise])
+      setTargets(targetData)
+
+      setIsFetching(false)
+    }
+
     useFocusEffect(
       useCallback(() => {
-        fetchTargets()
+        fetchData()
       }, [])
     )
+
+    if(isFetching) {
+      return <Loading />
+    }
+
 
     return (
         <View style={styles.container}>
