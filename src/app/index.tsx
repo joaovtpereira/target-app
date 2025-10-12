@@ -3,7 +3,8 @@ import { HomeHeader } from "@/components/HomeHeader";
 import { List } from "@/components/List";
 import { Loading } from "@/components/Loading";
 import { Target, TargetProps } from "@/components/Target";
-import { TargetResponse, useTargetDatabase } from "@/database/useTargetDatabase";
+import { useTargetDatabase } from "@/database/useTargetDatabase";
+import { numberToCurrency } from "@/utils/numberToCurrency";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, StatusBar, StyleSheet, View } from "react-native";
@@ -20,8 +21,6 @@ const summary = {
   }
 }
 
-
-
 export default function Index() {
     const targetDatabase = useTargetDatabase();
 
@@ -35,8 +34,8 @@ export default function Index() {
         return response.map(item => ({
           id: String(item.id),
           name: item.name,
-          current: `${item.current}`,
-          target: `${item.amount}`,
+          current: `${numberToCurrency(item.current)}`,
+          target: `${numberToCurrency(item.amount)}`,
           percentage: item.percentage.toFixed(0) + "%",
         }))
 
